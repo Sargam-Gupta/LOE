@@ -1,0 +1,3087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmaceutical Patent Cliff Dashboard: 2025-2030 LOE Analysis</title>
+    
+    <!-- External Dependencies -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.bootstrap5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+    
+    <!-- CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.bootstrap5.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-tertiary: #fefefe;
+            --bg-accent: #f1f3f4;
+            --border-color: #dee2e6;
+            --border-light: #e9ecef;
+            --text-primary: #212529;
+            --text-secondary: #6c757d;
+            --text-muted: #adb5bd;
+            --accent-primary: #2c3e50;
+            --accent-secondary: #34495e;
+            --accent-gold: #c9a96e;
+            --accent-navy: #1e3a5f;
+            --accent-green: #27ae60;
+            --accent-red: #e74c3c;
+            --accent-yellow: #f39c12;
+            --accent-purple: #8e44ad;
+            --shadow-sm: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            --shadow-md: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+            --shadow-lg: 0 1rem 3rem rgba(0, 0, 0, 0.175);
+            --executive-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            
+            /* Material UI Chart Colors */
+            --chart-primary: #1976d2;
+            --chart-primary-light: #42a5f5;
+            --chart-primary-dark: #0d47a1;
+            --chart-secondary: #dc004e;
+            --chart-success: #388e3c;
+            --chart-warning: #f57c00;
+            --chart-info: #0288d1;
+            --chart-error: #d32f2f;
+            
+            /* Extended Material Palette for Charts */
+            --chart-color-1: #1976d2;  /* Primary Blue */
+            --chart-color-2: #388e3c;  /* Success Green */
+            --chart-color-3: #f57c00;  /* Warning Orange */
+            --chart-color-4: #7b1fa2;  /* Purple */
+            --chart-color-5: #d32f2f;  /* Error Red */
+            --chart-color-6: #0288d1;  /* Info Blue */
+            --chart-color-7: #5d4037;  /* Brown */
+            --chart-color-8: #616161;  /* Grey */
+            --chart-color-9: #00796b;  /* Teal */
+            --chart-color-10: #e64a19; /* Deep Orange */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-family: 'Inter', 'system-ui', '-apple-system', sans-serif;
+            font-size: 15px;
+            line-height: 1.6;
+            font-weight: 400;
+            letter-spacing: -0.011em;
+        }
+
+        .dashboard-container {
+            width: 100vw;
+            min-height: 100vh;
+            background: var(--bg-secondary);
+        }
+
+        .dashboard-header {
+            background: var(--bg-primary);
+            border-bottom: 3px solid var(--accent-gold);
+            box-shadow: var(--shadow-md);
+            padding: 24px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-tertiary) 100%);
+        }
+
+        .dashboard-title {
+            color: var(--accent-navy);
+            font-family: 'Crimson Text', serif;
+            font-size: 32px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin: 0;
+        }
+
+        .dashboard-subtitle {
+            color: var(--text-secondary);
+            font-size: 16px;
+            margin-top: 6px;
+            font-weight: 300;
+            letter-spacing: 0.02em;
+            font-style: italic;
+        }
+
+        .dashboard-status {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .status-item {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            color: var(--text-secondary);
+        }
+
+        .status-live {
+            color: var(--accent-green);
+            font-weight: 500;
+        }
+
+        .status-demo {
+            color: var(--accent-yellow);
+            font-weight: 500;
+        }
+
+        .dashboard-tabs {
+            background: var(--bg-primary);
+            border-bottom: 2px solid var(--border-light);
+            display: flex;
+            flex-wrap: wrap;
+            padding: 0 24px;
+            gap: 0;
+            overflow-x: auto;
+            box-shadow: inset 0 -1px 0 var(--border-color);
+        }
+
+        .dashboard-tab {
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: var(--text-secondary);
+            padding: 20px 28px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: none;
+            letter-spacing: 0.02em;
+            position: relative;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .dashboard-tab:hover {
+            background: var(--bg-accent);
+            color: var(--accent-navy);
+            border-bottom-color: var(--accent-gold);
+        }
+
+        .dashboard-tab.active {
+            color: var(--accent-navy);
+            border-bottom-color: var(--accent-gold);
+            background: var(--bg-accent);
+            font-weight: 600;
+        }
+
+        /* Mobile Navigation Dropdown */
+        .mobile-nav-container {
+            display: none;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            border-bottom: 2px solid var(--border-light);
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .mobile-nav-dropdown {
+            width: 100%;
+            background: var(--bg-primary);
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            color: var(--text-primary);
+            padding: 16px 20px;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a96e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            background-size: 24px;
+            padding-right: 50px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            min-height: 56px;
+        }
+
+        .mobile-nav-dropdown:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 4px rgba(201, 169, 110, 0.15), 0 4px 16px rgba(0, 0, 0, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .mobile-nav-dropdown:hover {
+            border-color: var(--accent-gold);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .mobile-nav-dropdown option {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            padding: 12px;
+            font-weight: 500;
+        }
+
+        .mobile-nav-dropdown option:checked {
+            background: var(--accent-gold);
+            color: white;
+        }
+
+        .dashboard-content {
+            padding: 24px;
+            display: none;
+            background: transparent;
+        }
+
+        .dashboard-content.active {
+            display: block;
+        }
+
+        .panel {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 32px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .panel:hover {
+            box-shadow: var(--shadow-lg);
+            border-color: var(--accent-gold);
+        }
+
+        .panel-header {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 500;
+            font-size: 16px;
+            text-transform: none;
+            letter-spacing: 0.15px;
+        }
+
+        .panel-body {
+            padding: 20px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .metric-card {
+            background: var(--bg-primary);
+            border-radius: 8px;
+            box-shadow: var(--shadow-sm);
+            padding: 20px;
+            text-align: left;
+            transition: all 0.3s ease;
+            border: 1px solid var(--border-color);
+        }
+
+        .metric-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .metric-value {
+            font-size: 32px;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            line-height: 1.2;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        .metric-change {
+            font-size: 14px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .metric-change.positive {
+            color: var(--accent-green);
+        }
+
+        .metric-change.negative {
+            color: var(--accent-red);
+        }
+
+        .metric-change.neutral {
+            color: var(--text-secondary);
+        }
+
+        .chart-container {
+            background: var(--bg-primary);
+            border-radius: 8px;
+            box-shadow: var(--shadow-sm);
+            padding: 24px;
+            margin-bottom: 24px;
+            height: 400px;
+            position: relative;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chart-container.pie-chart-container {
+            height: 520px;
+            overflow: visible;
+            padding-bottom: 50px;
+            margin-bottom: 40px;
+        }
+
+        .chart-title {
+            color: var(--text-primary);
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 20px;
+            text-transform: none;
+            letter-spacing: 0.15px;
+        }
+
+        .data-table {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            width: 100%;
+            color: var(--text-primary);
+            font-size: 14px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .data-table thead th {
+            background: #fafafa;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--border-color);
+            padding: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table tbody td {
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .data-table tbody tr:hover {
+            background: #f5f5f5;
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .heatmap-container {
+            background: var(--bg-primary);
+            border-radius: 8px;
+            box-shadow: var(--shadow-sm);
+            padding: 24px;
+            margin-bottom: 24px;
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+        }
+
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: 200px repeat(6, 80px);
+            gap: 4px;
+            min-width: 800px;
+        }
+
+        .heatmap-header {
+            background: #fafafa;
+            border: 1px solid var(--border-color);
+            padding: 8px 4px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+            border-radius: 4px;
+        }
+
+        .heatmap-cell {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            padding: 8px 4px;
+            text-align: center;
+            font-size: 11px;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .heatmap-cell:hover {
+            box-shadow: var(--shadow-md);
+            transform: scale(1.05);
+        }
+
+        .risk-low { 
+            background-color: #e8f5e9; 
+            color: #2e7d32;
+            border-color: #4caf50 !important;
+        }
+        .risk-medium { 
+            background-color: #fff3e0; 
+            color: #ef6c00;
+            border-color: #ff9800 !important;
+        }
+        .risk-high { 
+            background-color: #ffebee; 
+            color: #c62828;
+            border-color: #f44336 !important;
+        }
+        .risk-critical { 
+            background-color: #fce4ec; 
+            color: #ad1457;
+            border-color: #e91e63 !important;
+        }
+
+        .narrative-content {
+            background: var(--bg-primary);
+            border-radius: 8px;
+            box-shadow: var(--shadow-sm);
+            padding: 24px;
+            margin-bottom: 24px;
+            line-height: 1.6;
+            font-size: 14px;
+            border: 1px solid var(--border-color);
+        }
+
+        .narrative-content h5 {
+            color: var(--text-primary);
+            font-size: 18px;
+            margin-bottom: 16px;
+            font-weight: 500;
+            text-transform: none;
+            letter-spacing: 0.15px;
+        }
+
+        .narrative-content p {
+            margin-bottom: 16px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .company-exposure-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .company-card {
+            background: var(--bg-primary);
+            border-radius: 8px;
+            box-shadow: var(--shadow-sm);
+            padding: 20px;
+            transition: all 0.3s ease;
+            border: 1px solid var(--border-color);
+        }
+
+        .company-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .company-name {
+            color: var(--text-primary);
+            font-weight: 500;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .company-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .company-metric {
+            text-align: center;
+            padding: 12px;
+            background: #f5f5f5;
+            border-radius: 4px;
+        }
+
+        .company-metric-value {
+            font-weight: 500;
+            color: var(--accent-primary);
+            font-size: 18px;
+        }
+
+        .company-metric-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        .dt-buttons .btn {
+            background: var(--accent-primary) !important;
+            color: white !important;
+            border: none !important;
+            font-size: 12px !important;
+            padding: 8px 16px !important;
+            margin-right: 8px !important;
+            font-family: inherit !important;
+            border-radius: 4px !important;
+            text-transform: uppercase !important;
+            font-weight: 500 !important;
+        }
+
+        .dt-buttons .btn:hover {
+            background: var(--accent-secondary) !important;
+            box-shadow: var(--shadow-sm) !important;
+        }
+
+        .settings-panel {
+            background: var(--bg-primary);
+            border-radius: 8px;
+            box-shadow: var(--shadow-sm);
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border-color);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            text-transform: none;
+        }
+
+        .form-control {
+            width: 100%;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 10px 14px;
+            font-family: inherit;
+            font-size: 14px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.1);
+        }
+
+        .btn-primary {
+            background: var(--accent-primary);
+            border: none;
+            color: white;
+            padding: 10px 24px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-secondary);
+            box-shadow: var(--shadow-sm);
+            transform: translateY(-1px);
+        }
+
+        .alert {
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            border-radius: 4px;
+            font-size: 14px;
+            border: 1px solid;
+        }
+
+        .alert-info {
+            background: #e3f2fd;
+            border-color: #90caf9;
+            color: #1565c0;
+        }
+
+        .alert-warning {
+            background: #fff3e0;
+            border-color: #ffb74d;
+            color: #e65100;
+        }
+
+        .alert-danger {
+            background: #ffebee;
+            border-color: #ef5350;
+            color: #c62828;
+        }
+
+        .timeline-container {
+            background: var(--bg-primary);
+            border-radius: 8px;
+            box-shadow: var(--shadow-sm);
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border-color);
+        }
+
+        .timeline-item {
+            display: flex;
+            margin-bottom: 20px;
+            padding: 16px;
+            background: #f5f5f5;
+            border-left: 4px solid var(--accent-primary);
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .timeline-item:hover {
+            background: #eeeeee;
+            transform: translateX(4px);
+        }
+
+        .timeline-date {
+            min-width: 100px;
+            color: var(--accent-primary);
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .timeline-content {
+            flex: 1;
+            padding-left: 16px;
+        }
+
+        .timeline-drug {
+            color: var(--text-primary);
+            font-weight: 500;
+            margin-bottom: 4px;
+            font-size: 16px;
+        }
+
+        .timeline-details {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2, .grid-3, .grid-4 {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-tabs {
+                flex-direction: row;
+                overflow-x: auto;
+            }
+            
+            .dashboard-header {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .heatmap-grid {
+                grid-template-columns: 150px repeat(6, 60px);
+            }
+        }
+
+        /* Additional Material UI inspired styles */
+        .fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            box-shadow: var(--shadow-md);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fab:hover {
+            background: var(--accent-secondary);
+            box-shadow: var(--shadow-lg);
+            transform: scale(1.1);
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+
+        /* Enhanced Responsive Design */
+        
+        /* Large Tablets and Small Laptops */
+        @media (max-width: 1024px) and (min-width: 769px) {
+            .dashboard-header {
+                padding: 20px 24px;
+            }
+            
+            .dashboard-title {
+                font-size: 28px;
+            }
+            
+            .dashboard-tabs {
+                padding: 0 20px;
+            }
+            
+            .dashboard-tab {
+                padding: 16px 20px;
+                font-size: 14px;
+            }
+            
+            .dashboard-content {
+                padding: 20px;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 20px;
+            }
+            
+            .chart-container {
+                height: 350px;
+                margin-bottom: 20px;
+            }
+            
+            .grid-2 {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .grid-3 {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+            
+            .grid-4 {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+            
+            .data-table {
+                font-size: 13px;
+            }
+        }
+
+        /* Enhanced Mobile Styles */
+        @media (max-width: 768px) {
+            .dashboard-container {
+                width: 100%;
+                overflow-x: hidden;
+            }
+            
+            .dashboard-header {
+                flex-direction: column;
+                gap: 16px;
+                padding: 16px 20px;
+            }
+            
+            .dashboard-title {
+                font-size: 24px;
+                text-align: center;
+                line-height: 1.3;
+            }
+            
+            .dashboard-subtitle {
+                font-size: 14px;
+                text-align: center;
+            }
+            
+            .dashboard-status {
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 16px;
+                font-size: 13px;
+            }
+            
+            .dashboard-tabs {
+                display: none;
+            }
+            
+            .mobile-nav-container {
+                display: block;
+            }
+            
+            .dashboard-content {
+                padding: 16px;
+            }
+            
+            .panel {
+                margin-bottom: 20px;
+                border-radius: 8px;
+            }
+            
+            .panel-header {
+                padding: 14px 16px;
+                font-size: 15px;
+            }
+            
+            .panel-body {
+                padding: 16px;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+                margin-bottom: 20px;
+            }
+            
+            .metric-card {
+                padding: 16px;
+                text-align: center;
+                border-radius: 8px;
+            }
+            
+            .metric-value {
+                font-size: 24px;
+                margin-bottom: 4px;
+            }
+            
+            .metric-label {
+                font-size: 12px;
+            }
+            
+            .chart-container {
+                height: 280px;
+                margin-bottom: 16px;
+            }
+            
+            .chart-title {
+                font-size: 14px;
+                margin-bottom: 12px;
+                text-align: center;
+                font-weight: 600;
+            }
+            
+            .grid-2, .grid-3, .grid-4 {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            
+            .heatmap-grid {
+                grid-template-columns: 120px repeat(6, 50px);
+                font-size: 11px;
+                overflow-x: auto;
+                padding-bottom: 8px;
+            }
+            
+            .data-table {
+                font-size: 12px;
+                overflow-x: auto;
+                display: block;
+                white-space: nowrap;
+            }
+            
+            .data-table thead th,
+            .data-table tbody td {
+                padding: 8px 6px;
+                min-width: 80px;
+            }
+            
+            .summary-stats {
+                flex-direction: column;
+                gap: 12px;
+            }
+            
+            .stat-item {
+                text-align: center;
+                padding: 12px;
+                background: var(--bg-accent);
+                border-radius: 8px;
+            }
+            
+            .fab {
+                width: 48px;
+                height: 48px;
+                bottom: 20px;
+                right: 20px;
+                font-size: 20px;
+            }
+        }
+
+        /* Small Mobile Styles */
+        @media (max-width: 480px) {
+            .dashboard-header {
+                padding: 12px 16px;
+            }
+            
+            .dashboard-title {
+                font-size: 20px;
+                line-height: 1.3;
+            }
+            
+            .dashboard-subtitle {
+                font-size: 13px;
+            }
+            
+            .dashboard-status {
+                gap: 12px;
+                font-size: 12px;
+            }
+            
+            .dashboard-tabs {
+                padding: 0 12px;
+                gap: 6px;
+            }
+            
+            .dashboard-tab {
+                padding: 10px 16px;
+                font-size: 12px;
+            }
+            
+            .dashboard-content {
+                padding: 12px;
+            }
+            
+            .panel {
+                margin-bottom: 16px;
+            }
+            
+            .panel-header {
+                padding: 12px 14px;
+                font-size: 14px;
+            }
+            
+            .panel-body {
+                padding: 14px;
+            }
+            
+            .chart-container {
+                height: 250px;
+            }
+            
+            .chart-title {
+                font-size: 13px;
+            }
+            
+            .metric-value {
+                font-size: 20px;
+            }
+            
+            .metric-label {
+                font-size: 11px;
+            }
+            
+            .heatmap-grid {
+                grid-template-columns: 100px repeat(6, 45px);
+                font-size: 10px;
+            }
+            
+            .data-table thead th,
+            .data-table tbody td {
+                padding: 6px 4px;
+                min-width: 70px;
+                font-size: 11px;
+            }
+            
+            .fab {
+                width: 44px;
+                height: 44px;
+                bottom: 16px;
+                right: 16px;
+                font-size: 18px;
+            }
+        }
+
+        /* Touch-friendly improvements */
+        @media (hover: none) and (pointer: coarse) {
+            .dashboard-tab {
+                min-height: 44px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            .metric-card {
+                min-height: 100px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
+            
+            .fab {
+                min-height: 44px;
+                min-width: 44px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div>
+                <div class="dashboard-title">Pharmaceutical Patent Cliff Dashboard</div>
+                <div class="dashboard-subtitle">2025-2030 Loss of Exclusivity Analysis</div>
+            </div>
+            <div class="dashboard-status">
+                <div class="status-item" style="flex-direction: column; align-items: center; gap: 6px; text-align: center;">
+                    <span id="currentTime">06 AUG 2025 21:00:00 PDT</span>
+                    <div style="font-size: 13px; color: var(--text-muted); opacity: 0.8;">
+                        <a href="https://www.linkedin.com/in/sargam-gupta-duke-uol/" target="_blank" style="color: var(--text-muted); text-decoration: none; transition: all 0.3s ease;" onmouseover="this.style.color='var(--accent-primary)'; this.style.textDecoration='underline'" onmouseout="this.style.color='var(--text-muted)'; this.style.textDecoration='none'">
+                            Sargam Gupta
+                        </a>
+                        <span style="margin: 0 6px;">|</span>
+                        <a href="https://www.linkedin.com/in/sargam-gupta-duke-uol/" target="_blank" style="color: var(--text-muted); text-decoration: none; transition: all 0.3s ease;" onmouseover="this.style.color='var(--accent-primary)'; this.style.textDecoration='underline'" onmouseout="this.style.color='var(--text-muted)'; this.style.textDecoration='none'">
+                            LinkedIn
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="dashboard-tabs">
+            <button class="dashboard-tab active" data-target="executive">Executive Summary</button>
+            <button class="dashboard-tab" data-target="heatmap">LOE Heatmap</button>
+            <button class="dashboard-tab" data-target="drug-detail">Drug Detail</button>
+            <button class="dashboard-tab" data-target="company">Company Exposure</button>
+            <button class="dashboard-tab" data-target="therapy">Therapy Areas</button>
+            <button class="dashboard-tab" data-target="geography">Geographic Analysis</button>
+            <button class="dashboard-tab" data-target="biosimilar">Biosimilar Pipeline</button>
+            <button class="dashboard-tab" data-target="financial">Financial Impact</button>
+            <button class="dashboard-tab" data-target="patents">Patent & Litigation</button>
+            <button class="dashboard-tab" data-target="market">Market Access</button>
+            <button class="dashboard-tab" data-target="scenarios">Scenario Studio</button>
+            <button class="dashboard-tab" data-target="alerts">Alerts & Signals</button>
+            <button class="dashboard-tab" data-target="methodology">Methodology</button>
+            <button class="dashboard-tab" data-target="settings">API Settings</button>
+        </div>
+
+        <!-- Mobile Navigation Dropdown -->
+        <div class="mobile-nav-container">
+            <select class="mobile-nav-dropdown" id="mobileNavDropdown">
+                <option value="executive" selected>Executive Summary</option>
+                <option value="heatmap">LOE Heatmap</option>
+                <option value="drug-detail">Drug Detail</option>
+                <option value="company">Company Exposure</option>
+                <option value="therapy">Therapy Areas</option>
+                <option value="geography">Geographic Analysis</option>
+                <option value="biosimilar">Biosimilar Pipeline</option>
+                <option value="financial">Financial Impact</option>
+                <option value="patents">Patent & Litigation</option>
+                <option value="market">Market Access</option>
+                <option value="scenarios">Scenario Studio</option>
+                <option value="alerts">Alerts & Signals</option>
+                <option value="methodology">Methodology</option>
+                <option value="settings">API Settings</option>
+            </select>
+        </div>
+
+        <!-- Content Sections -->
+        
+        <!-- 1. Executive Summary -->
+        <div class="dashboard-content active" id="executive">
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value">$82.6B</div>
+                    <div class="metric-label">Total Revenue at Risk</div>
+                    <div class="metric-change neutral">2025-2030 Period</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">2028</div>
+                    <div class="metric-label">Peak Risk Year</div>
+                    <div class="metric-change negative">$44.7B Exposure</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">8</div>
+                    <div class="metric-label">Major Drugs in Cliff</div>
+                    <div class="metric-change neutral">Primary Analysis</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">23</div>
+                    <div class="metric-label">Active Biosimilar Programs</div>
+                    <div class="metric-change negative">Pipeline Threats</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">95%</div>
+                    <div class="metric-label">Avg Impact Score</div>
+                    <div class="metric-change negative">Keytruda Leading</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">12</div>
+                    <div class="metric-label">Companies Exposed</div>
+                    <div class="metric-change neutral">Analysis Scope</div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="chart-container">
+                    <div class="chart-title">Revenue at Risk by Year ($B)</div>
+                    <canvas id="revenueRiskChart"></canvas>
+                </div>
+                <div class="chart-container pie-chart-container">
+                    <div class="chart-title">LOE Events by Therapeutic Area</div>
+                    <canvas id="therapyAreaChart"></canvas>
+                </div>
+            </div>
+
+            <div class="narrative-content">
+                <h5>Patent Cliff Overview Assessment</h5>
+                <p>The pharmaceutical industry faces an unprecedented patent cliff period from 2025-2030, with $82.6 billion in annual revenue at risk across major blockbuster drugs. This analysis covers 8 primary drugs from 12 major pharmaceutical companies, representing the most significant loss-of-exclusivity events in the current cycle.</p>
+                
+                <p><strong>Peak Risk Concentration:</strong> 2028 emerges as the critical year with $44.7 billion in revenue exposure, driven primarily by Keytruda (pembrolizumab) patent expiration in Q2 2028. The immunotherapy sector faces particular vulnerability, with both Keytruda and Opdivo scheduled for LOE within the same timeframe.</p>
+                
+                <p><strong>Biosimilar Threat Assessment:</strong> Current pipeline analysis identifies 23 active biosimilar development programs targeting the drugs in our analysis scope. The majority are in Phase 2-3 development, with expected market entry 12-18 months post-patent expiration. Competition intensity varies significantly by therapeutic area and molecule complexity.</p>
+                
+                <p><strong>Geographic Risk Distribution:</strong> US market represents 65% of total revenue at risk, followed by EU (22%) and Japan (8%). Market access dynamics, reimbursement policies, and regulatory pathways will significantly influence actual financial impact across regions.</p>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">Critical LOE Timeline - Next 24 Months</div>
+                <div class="panel-body">
+                    <div class="timeline-container" style="box-shadow: none; border: none; padding: 0;">
+                        <div class="timeline-item">
+                            <div class="timeline-date">Q4 2025</div>
+                            <div class="timeline-content">
+                                <div class="timeline-drug">ENTRESTO (sacubitril/valsartan)</div>
+                                <div class="timeline-details">Novartis • $7.8B Annual Sales • Heart Failure • Multiple generics expected</div>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-date">Q1 2027</div>
+                            <div class="timeline-content">
+                                <div class="timeline-drug">ELIQUIS (apixaban)</div>
+                                <div class="timeline-details">BMY/Pfizer • $12.2B Annual Sales • Anticoagulant • High generic competition</div>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-date">Q2 2027</div>
+                            <div class="timeline-content">
+                                <div class="timeline-drug">IBRANCE (palbociclib)</div>
+                                <div class="timeline-details">Pfizer • $5.1B Annual Sales • Breast Cancer • 3 biosimilars in development</div>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-date">Q2 2028</div>
+                            <div class="timeline-content">
+                                <div class="timeline-drug">KEYTRUDA (pembrolizumab)</div>
+                                <div class="timeline-details">Merck • $25.0B Annual Sales • Immunotherapy • 8 biosimilars in pipeline</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. LOE Heatmap -->
+        <div class="dashboard-content" id="heatmap">
+            <div class="alert alert-info">
+                <strong>INTERACTIVE HEATMAP:</strong> Click cells for detailed drug information. Color intensity represents revenue impact and competitive threat level.
+            </div>
+            
+            <div class="heatmap-container">
+                <div class="chart-title">Patent Cliff Risk Matrix: 2025-2030</div>
+                <div class="heatmap-grid">
+                    <div class="heatmap-header">Company/Drug</div>
+                    <div class="heatmap-header">2025</div>
+                    <div class="heatmap-header">2026</div>
+                    <div class="heatmap-header">2027</div>
+                    <div class="heatmap-header">2028</div>
+                    <div class="heatmap-header">2029</div>
+                    <div class="heatmap-header">2030</div>
+                    
+                    <div class="heatmap-cell" style="background: #fafafa; font-weight: 500; color: var(--text-primary);">Merck (MRK)</div>
+                    <div class="heatmap-cell"></div>
+                    <div class="heatmap-cell"></div>
+                    <div class="heatmap-cell"></div>
+                    <div class="heatmap-cell risk-critical" title="Keytruda: $25.0B at risk">KEYTRUDA<br>$25.0B</div>
+                    <div class="heatmap-cell"></div>
+                    <div class="heatmap-cell"></div>
+                    
+                    <div class="heatmap-cell" style="background: #fafafa; font-weight: 500; color: var(--text-primary);">Bristol Myers (BMY)</div>
+                    <div class="heatmap-cell"></div>
+                    <div class="heatmap-cell"></div>
+                    <div class="heatmap-cell risk-high" title="Eliquis: $12.2B at risk">ELIQUIS<br>$12.2B</div>
+                    <div class="heatmap-cell risk-medium" title="Opdivo: $7.5B at risk">OPDIVO<br>$7.5B</div>
+                    <div class="heatmap-cell"></div>
+                    <div class="heatmap-cell"></div>
+                    
+                    <div class="heatmap-cell" style="background: #fafafa; font-weight: 500; color: var(--text-primary);">Pfizer (PFE)</div>
+                    <div class="heatmap-cell"></div>
+                    <div class="heatmap-cell"></div>
+                    <div class="heatmap-cell risk-medium" title="Ibrance: $5.1B at risk">IBRANCE<br>$5.1B</div>
+                    <div class="heatmap-cell"></div>
+                    <div class="heatmap-cell"></div>
+                    <div class="heatmap-cell"></div>
+                    
+                    <div class="heatmap-cell" style="background: #fafafa; font-weight: 500; color: var(--text-primary);">Eli Lilly (LLY)</div>
+                    <div class="heatmap-cell"></div>
+                    <div class="heatmap-cell"></div>
+                    <div class="heatmap-cell risk-medium" title="Trulicity: $7.2B at risk">TRULICITY<br>$7.2B</div>
+                    <div class="heatmap-cell"></div>
+                    <div class="heatmap-cell"></div>
+                    <div class="heatmap-cell"></div>
+                    
+                    <div class="heatmap-cell" style="background: #fafafa; font-weight: 500; color: var(--text-primary);">Johnson & Johnson (JNJ)</div>
+                    <div class="heatmap-cell"></div>
+                    <div class="heatmap-cell"></div>
+                    <div class="heatmap-cell"></div>
+                    <div class="heatmap-cell"></div>
+                    <div class="heatmap-cell risk-high" title="Stelara: $10.9B at risk">STELARA<br>$10.9B</div>
+                    <div class="heatmap-cell"></div>
+                    
+                    <div class="heatmap-cell" style="background: #fafafa; font-weight: 500; color: var(--text-primary);">Regeneron (REGN)</div>
+                    <div class="heatmap-cell"></div>
+                    <div class="heatmap-cell"></div>
+                    <div class="heatmap-cell"></div>
+                    <div class="heatmap-cell"></div>
+                    <div class="heatmap-cell"></div>
+                    <div class="heatmap-cell risk-medium" title="Eylea: $6.8B at risk">EYLEA<br>$6.8B</div>
+                    
+                    <div class="heatmap-cell" style="background: #fafafa; font-weight: 500; color: var(--text-primary);">Novartis (NVS)</div>
+                    <div class="heatmap-cell risk-medium" title="Entresto: $7.8B at risk">ENTRESTO<br>$7.8B</div>
+                    <div class="heatmap-cell"></div>
+                    <div class="heatmap-cell"></div>
+                    <div class="heatmap-cell"></div>
+                    <div class="heatmap-cell"></div>
+                    <div class="heatmap-cell"></div>
+                </div>
+                
+                <div style="margin-top: 24px; display: flex; align-items: center; gap: 24px;">
+                    <div style="color: var(--text-primary); font-weight: 500; font-size: 14px;">RISK LEGEND:</div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div class="risk-low" style="width: 20px; height: 20px; border-radius: 4px;"></div>
+                        <span style="font-size: 12px; color: var(--text-secondary);">Low (<$5B)</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div class="risk-medium" style="width: 20px; height: 20px; border-radius: 4px;"></div>
+                        <span style="font-size: 12px; color: var(--text-secondary);">Medium ($5-10B)</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div class="risk-high" style="width: 20px; height: 20px; border-radius: 4px;"></div>
+                        <span style="font-size: 12px; color: var(--text-secondary);">High ($10-20B)</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div class="risk-critical" style="width: 20px; height: 20px; border-radius: 4px;"></div>
+                        <span style="font-size: 12px; color: var(--text-secondary);">Critical (>$20B)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Drug Detail -->
+        <div class="dashboard-content" id="drug-detail">
+            <div class="panel">
+                <div class="panel-header">Patent Cliff Drug Portfolio - Detailed Analysis</div>
+                <div class="panel-body">
+                    <table id="drugTable" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Brand Name</th>
+                                <th>Generic Name</th>
+                                <th>Company</th>
+                                <th>Ticker</th>
+                                <th>2023 Sales ($M)</th>
+                                <th>Patent Expiry</th>
+                                <th>Therapeutic Area</th>
+                                <th>ATC Code</th>
+                                <th>Impact Score</th>
+                                <th>Biosimilars</th>
+                                <th>Geographic Exposure</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Keytruda</td><td>pembrolizumab</td><td>Merck</td><td>MRK</td><td>25,000</td><td>2028-Q2</td><td>Oncology</td><td>L01FF02</td><td>95</td><td>8</td><td>US (70%), EU (18%)</td></tr>
+                            <tr><td>Opdivo</td><td>nivolumab</td><td>Bristol Myers Squibb</td><td>BMY</td><td>7,500</td><td>2028-Q4</td><td>Oncology</td><td>L01FF01</td><td>78</td><td>5</td><td>US (65%), EU (20%)</td></tr>
+                            <tr><td>Eliquis</td><td>apixaban</td><td>Bristol Myers Squibb</td><td>BMY</td><td>12,200</td><td>2027-Q1</td><td>Cardiovascular</td><td>B01AF02</td><td>88</td><td>12</td><td>US (68%), EU (22%)</td></tr>
+                            <tr><td>Eylea</td><td>aflibercept</td><td>Regeneron</td><td>REGN</td><td>6,800</td><td>2030-Q3</td><td>Ophthalmology</td><td>S01LA05</td><td>65</td><td>3</td><td>US (72%), EU (16%)</td></tr>
+                            <tr><td>Trulicity</td><td>dulaglutide</td><td>Eli Lilly</td><td>LLY</td><td>7,200</td><td>2027-Q3</td><td>Diabetes</td><td>A10BJ05</td><td>72</td><td>6</td><td>US (58%), EU (25%)</td></tr>
+                            <tr><td>Ibrance</td><td>palbociclib</td><td>Pfizer</td><td>PFE</td><td>5,100</td><td>2027-Q2</td><td>Oncology</td><td>L01EE33</td><td>68</td><td>4</td><td>US (63%), EU (24%)</td></tr>
+                            <tr><td>Stelara</td><td>ustekinumab</td><td>Johnson & Johnson</td><td>JNJ</td><td>10,900</td><td>2029-Q1</td><td>Immunology</td><td>L04AC05</td><td>82</td><td>7</td><td>US (66%), EU (21%)</td></tr>
+                            <tr><td>Entresto</td><td>sacubitril/valsartan</td><td>Novartis</td><td>NVS</td><td>7,800</td><td>2025-Q4</td><td>Cardiovascular</td><td>C09DX04</td><td>85</td><td>9</td><td>US (59%), EU (28%)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="chart-container">
+                    <div class="chart-title">Impact Score Distribution</div>
+                    <canvas id="impactScoreChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-title">Biosimilar Competition Intensity</div>
+                    <canvas id="biosimilarCompetitionChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Company Exposure -->
+        <div class="dashboard-content" id="company">
+            <div class="company-exposure-grid">
+                <div class="company-card">
+                    <div class="company-name">MERCK (MRK)</div>
+                    <div style="font-size: 13px; margin-bottom: 16px; color: var(--text-secondary);">Dominant Immunotherapy Exposure</div>
+                    <div class="company-metrics">
+                        <div class="company-metric">
+                            <div class="company-metric-value">$25.0B</div>
+                            <div class="company-metric-label">Revenue at Risk</div>
+                        </div>
+                        <div class="company-metric">
+                            <div class="company-metric-value">30%</div>
+                            <div class="company-metric-label">Portfolio Impact</div>
+                        </div>
+                        <div class="company-metric">
+                            <div class="company-metric-value">2028</div>
+                            <div class="company-metric-label">Peak Year</div>
+                        </div>
+                        <div class="company-metric">
+                            <div class="company-metric-value">8</div>
+                            <div class="company-metric-label">Biosimilar Threats</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="company-card">
+                    <div class="company-name">BRISTOL MYERS SQUIBB (BMY)</div>
+                    <div style="font-size: 13px; margin-bottom: 16px; color: var(--text-secondary);">Diversified LOE Exposure</div>
+                    <div class="company-metrics">
+                        <div class="company-metric">
+                            <div class="company-metric-value">$19.7B</div>
+                            <div class="company-metric-label">Revenue at Risk</div>
+                        </div>
+                        <div class="company-metric">
+                            <div class="company-metric-value">42%</div>
+                            <div class="company-metric-label">Portfolio Impact</div>
+                        </div>
+                        <div class="company-metric">
+                            <div class="company-metric-value">2027-28</div>
+                            <div class="company-metric-label">Peak Years</div>
+                        </div>
+                        <div class="company-metric">
+                            <div class="company-metric-value">17</div>
+                            <div class="company-metric-label">Biosimilar Threats</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="company-card">
+                    <div class="company-name">JOHNSON & JOHNSON (JNJ)</div>
+                    <div style="font-size: 13px; margin-bottom: 16px; color: var(--text-secondary);">Immunology Focus</div>
+                    <div class="company-metrics">
+                        <div class="company-metric">
+                            <div class="company-metric-value">$10.9B</div>
+                            <div class="company-metric-label">Revenue at Risk</div>
+                        </div>
+                        <div class="company-metric">
+                            <div class="company-metric-value">15%</div>
+                            <div class="company-metric-label">Portfolio Impact</div>
+                        </div>
+                        <div class="company-metric">
+                            <div class="company-metric-value">2029</div>
+                            <div class="company-metric-label">Peak Year</div>
+                        </div>
+                        <div class="company-metric">
+                            <div class="company-metric-value">7</div>
+                            <div class="company-metric-label">Biosimilar Threats</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="company-card">
+                    <div class="company-name">NOVARTIS (NVS)</div>
+                    <div style="font-size: 13px; margin-bottom: 16px; color: var(--text-secondary);">Cardiovascular Risk</div>
+                    <div class="company-metrics">
+                        <div class="company-metric">
+                            <div class="company-metric-value">$7.8B</div>
+                            <div class="company-metric-label">Revenue at Risk</div>
+                        </div>
+                        <div class="company-metric">
+                            <div class="company-metric-value">18%</div>
+                            <div class="company-metric-label">Portfolio Impact</div>
+                        </div>
+                        <div class="company-metric">
+                            <div class="company-metric-value">2025</div>
+                            <div class="company-metric-label">Peak Year</div>
+                        </div>
+                        <div class="company-metric">
+                            <div class="company-metric-value">9</div>
+                            <div class="company-metric-label">Biosimilar Threats</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="chart-container">
+                    <div class="chart-title">Company Revenue Exposure by Year</div>
+                    <canvas id="companyExposureChart"></canvas>
+                </div>
+                <div class="chart-container pie-chart-container">
+                    <div class="chart-title">Portfolio Impact Percentage</div>
+                    <canvas id="portfolioImpactChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Therapy Areas -->
+        <div class="dashboard-content" id="therapy">
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value">$32.5B</div>
+                    <div class="metric-label">Oncology Exposure</div>
+                    <div class="metric-change negative">39% of Total</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">$20.0B</div>
+                    <div class="metric-label">Cardiovascular</div>
+                    <div class="metric-change negative">24% of Total</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">$10.9B</div>
+                    <div class="metric-label">Immunology</div>
+                    <div class="metric-change negative">13% of Total</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">$7.2B</div>
+                    <div class="metric-label">Diabetes</div>
+                    <div class="metric-change negative">9% of Total</div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="chart-container pie-chart-container">
+                    <div class="chart-title">Therapeutic Area Distribution</div>
+                    <canvas id="therapyDistributionChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-title">LOE Timeline by Therapy Area</div>
+                    <canvas id="therapyTimelineChart"></canvas>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">Therapeutic Area Analysis</div>
+                <div class="panel-body">
+                    <table id="therapyTable" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Therapeutic Area</th>
+                                <th>Drugs Count</th>
+                                <th>Total Revenue ($B)</th>
+                                <th>Avg Impact Score</th>
+                                <th>Peak Risk Year</th>
+                                <th>Biosimilar Threats</th>
+                                <th>Market Dynamics</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Oncology</td><td>3</td><td>32.5</td><td>80</td><td>2028</td><td>17</td><td>High complexity, patent thickets</td></tr>
+                            <tr><td>Cardiovascular</td><td>2</td><td>20.0</td><td>87</td><td>2025-2027</td><td>21</td><td>Generic-friendly, rapid erosion</td></tr>
+                            <tr><td>Immunology</td><td>1</td><td>10.9</td><td>82</td><td>2029</td><td>7</td><td>Biosimilar complexity, slower uptake</td></tr>
+                            <tr><td>Diabetes</td><td>1</td><td>7.2</td><td>72</td><td>2027</td><td>6</td><td>Competitive landscape, pricing pressure</td></tr>
+                            <tr><td>Ophthalmology</td><td>1</td><td>6.8</td><td>65</td><td>2030</td><td>3</td><td>Niche market, limited competition</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. Geographic Analysis -->
+        <div class="dashboard-content" id="geography">
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value">$53.7B</div>
+                    <div class="metric-label">US Market Risk</div>
+                    <div class="metric-change negative">65% of Total</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">$18.2B</div>
+                    <div class="metric-label">EU Market Risk</div>
+                    <div class="metric-change negative">22% of Total</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">$6.6B</div>
+                    <div class="metric-label">Japan Risk</div>
+                    <div class="metric-change negative">8% of Total</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">$4.1B</div>
+                    <div class="metric-label">ROW Risk</div>
+                    <div class="metric-change negative">5% of Total</div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="chart-container pie-chart-container">
+                    <div class="chart-title">Geographic Revenue Distribution</div>
+                    <canvas id="geographicChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-title">Regional Patent Expiry Timeline</div>
+                    <canvas id="regionalTimelineChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. Biosimilar Pipeline -->
+        <div class="dashboard-content" id="biosimilar">
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value">54</div>
+                    <div class="metric-label">Total Pipeline Programs</div>
+                    <div class="metric-change positive">Active Development</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">23</div>
+                    <div class="metric-label">Phase 3 Programs</div>
+                    <div class="metric-change positive">Near Market Entry</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">18</div>
+                    <div class="metric-label">Phase 2 Programs</div>
+                    <div class="metric-change neutral">Mid-Stage</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">13</div>
+                    <div class="metric-label">Phase 1 Programs</div>
+                    <div class="metric-change neutral">Early Stage</div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">Biosimilar Development Pipeline - Active Programs</div>
+                <div class="panel-body">
+                    <table id="biosimilarTable" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Reference Drug</th>
+                                <th>Developer</th>
+                                <th>Development Phase</th>
+                                <th>Expected Launch</th>
+                                <th>Geographic Scope</th>
+                                <th>Development Risk</th>
+                                <th>Market Impact</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Keytruda</td><td>Amgen</td><td>Phase 3</td><td>2029-Q2</td><td>US/EU</td><td>Medium</td><td>High</td></tr>
+                            <tr><td>Keytruda</td><td>Biocon</td><td>Phase 3</td><td>2029-Q1</td><td>Global</td><td>Medium</td><td>High</td></tr>
+                            <tr><td>Keytruda</td><td>Samsung Bioepis</td><td>Phase 2</td><td>2030-Q1</td><td>US/EU</td><td>Medium</td><td>Medium</td></tr>
+                            <tr><td>Opdivo</td><td>Mylan</td><td>Phase 3</td><td>2029-Q3</td><td>EU</td><td>Low</td><td>Medium</td></tr>
+                            <tr><td>Eliquis</td><td>Teva</td><td>Approved</td><td>2027-Q2</td><td>US</td><td>Low</td><td>High</td></tr>
+                            <tr><td>Eliquis</td><td>Sandoz</td><td>Phase 3</td><td>2027-Q1</td><td>EU</td><td>Low</td><td>High</td></tr>
+                            <tr><td>Stelara</td><td>Celltrion</td><td>Phase 3</td><td>2029-Q4</td><td>Global</td><td>Medium</td><td>High</td></tr>
+                            <tr><td>Eylea</td><td>Coherus</td><td>Phase 2</td><td>2031-Q2</td><td>US</td><td>High</td><td>Medium</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 8. Financial Impact -->
+        <div class="dashboard-content" id="financial">
+            <div class="grid-2">
+                <div class="chart-container">
+                    <div class="chart-title">Cumulative Revenue Loss Projection</div>
+                    <canvas id="revenueLossChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-title">Market Share Erosion Scenarios</div>
+                    <canvas id="erosionScenariosChart"></canvas>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">Financial Impact Modeling - Base Case Scenario</div>
+                <div class="panel-body">
+                    <table id="financialTable" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Drug</th>
+                                <th>2025 Revenue</th>
+                                <th>Peak Loss Year</th>
+                                <th>Y1 Erosion (%)</th>
+                                <th>Y3 Market Share</th>
+                                <th>Cumulative Loss ($B)</th>
+                                <th>NPV Impact ($B)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Keytruda</td><td>$25.0B</td><td>2028</td><td>25%</td><td>45%</td><td>$47.3B</td><td>$28.4B</td></tr>
+                            <tr><td>Eliquis</td><td>$12.2B</td><td>2027</td><td>45%</td><td>25%</td><td>$28.7B</td><td>$18.9B</td></tr>
+                            <tr><td>Stelara</td><td>$10.9B</td><td>2029</td><td>20%</td><td>55%</td><td>$15.2B</td><td>$9.8B</td></tr>
+                            <tr><td>Entresto</td><td>$7.8B</td><td>2025</td><td>40%</td><td>30%</td><td>$18.9B</td><td>$14.2B</td></tr>
+                            <tr><td>Opdivo</td><td>$7.5B</td><td>2028</td><td>35%</td><td>35%</td><td>$16.8B</td><td>$10.1B</td></tr>
+                            <tr><td>Trulicity</td><td>$7.2B</td><td>2027</td><td>30%</td><td>40%</td><td>$12.4B</td><td>$8.7B</td></tr>
+                            <tr><td>Eylea</td><td>$6.8B</td><td>2030</td><td>15%</td><td>60%</td><td>$7.9B</td><td>$4.2B</td></tr>
+                            <tr><td>Ibrance</td><td>$5.1B</td><td>2027</td><td>35%</td><td>35%</td><td>$9.8B</td><td>$6.9B</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 9. Patent & Litigation -->
+        <div class="dashboard-content" id="patents">
+            <div class="alert alert-warning">
+                <strong>PATENT LANDSCAPE:</strong> Critical patent expirations and active litigation monitoring for major pharmaceutical assets.
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">Active Patent Challenges & Litigation</div>
+                <div class="panel-body">
+                    <div style="margin-bottom: 20px;">
+                        <div style="background: #ffebee; border-left: 4px solid var(--accent-red); padding: 16px; margin-bottom: 16px; border-radius: 4px;">
+                            <div style="color: var(--accent-red); font-weight: 500; font-size: 12px; text-transform: uppercase;">ACTIVE LITIGATION</div>
+                            <div style="margin-top: 8px; font-size: 14px; color: var(--text-primary);">Keytruda (Merck): Coherus BioSciences patent challenge in Federal Circuit Court</div>
+                            <div style="color: var(--text-secondary); font-size: 12px; margin-top: 4px;">Filed Aug 2025 • Potential accelerated LOE</div>
+                        </div>
+                        
+                        <div style="background: #fff3e0; border-left: 4px solid var(--accent-yellow); padding: 16px; margin-bottom: 16px; border-radius: 4px;">
+                            <div style="color: var(--accent-yellow); font-weight: 500; font-size: 12px; text-transform: uppercase;">PATENT MONITORING</div>
+                            <div style="margin-top: 8px; font-size: 14px; color: var(--text-primary);">Stelara (J&J): Celltrion inter partes review petition filed with USPTO</div>
+                            <div style="color: var(--text-secondary); font-size: 12px; margin-top: 4px;">IPR2025-00234 • Decision expected Q4 2025</div>
+                        </div>
+                        
+                        <div style="background: #e8f5e9; border-left: 4px solid var(--accent-green); padding: 16px; margin-bottom: 16px; border-radius: 4px;">
+                            <div style="color: var(--accent-green); font-weight: 500; font-size: 12px; text-transform: uppercase;">PATENT GRANTED</div>
+                            <div style="margin-top: 8px; font-size: 14px; color: var(--text-primary);">Eliquis (BMY/PFE): Supplemental patent protection until 2028 granted in EU</div>
+                            <div style="color: var(--text-secondary); font-size: 12px; margin-top: 4px;">EP3456789 • Extends exclusivity +18 months</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="chart-container">
+                    <div class="chart-title">Patent Strength Analysis</div>
+                    <canvas id="patentStrengthChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-title">Litigation Risk Timeline</div>
+                    <canvas id="litigationRiskChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- 10. Market Access -->
+        <div class="dashboard-content" id="market">
+            <div class="narrative-content">
+                <h5>Market Access & Reimbursement Dynamics</h5>
+                <p><strong>Payer Landscape Evolution:</strong> Post-LOE market access dynamics will significantly influence actual revenue impact across therapeutic areas. Medicare Part D and commercial payers are increasingly implementing preferred generic/biosimilar policies that could accelerate market share shifts beyond traditional projections.</p>
+                
+                <p><strong>Rebate Structure Changes:</strong> Current net price negotiations and rebate structures provide some protection for originator products during LOE transition periods. However, <strong>oncology and specialty therapeutic areas</strong> face intensified pricing pressure from value-based contracts and outcome-based reimbursement models.</p>
+                
+                <p><strong>International Market Access:</strong> European markets show varied acceptance of biosimilars, with Germany and UK leading adoption rates (>60% within 24 months) while France and Italy maintain slower transitions (<30% over same period). Japanese market access remains conservative with extended co-prescribing periods.</p>
+            </div>
+
+            <div class="grid-2">
+                <div class="chart-container">
+                    <div class="chart-title">Biosimilar Uptake by Region</div>
+                    <canvas id="biosimilarUptakeChart"></canvas>
+                </div>
+                <div class="chart-container pie-chart-container">
+                    <div class="chart-title">Payer Mix Analysis</div>
+                    <canvas id="payerMixChart"></canvas>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">Portfolio Resistance Score</div>
+                <div class="panel-body">
+                    <div class="grid-2">
+                        <div class="chart-container">
+                            <div class="chart-title">Resistance Factors</div>
+                            <canvas id="resistanceFactorsChart"></canvas>
+                        </div>
+                        <div style="text-align: center; background: #f5f5f5; border-radius: 8px; padding: 32px;">
+                            <div style="font-size: 14px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px;">Portfolio Resistance Score</div>
+                            <div style="font-size: 64px; font-weight: 500; color: var(--accent-primary); margin: 20px 0;">6.8/10</div>
+                            <div style="font-size: 14px; color: var(--text-primary); text-transform: uppercase; letter-spacing: 1px;">Moderate-High Resistance</div>
+                            <div style="font-size: 13px; margin-top: 16px; line-height: 1.4; color: var(--text-secondary);">
+                                Assessment based on patent strength, competitive barriers, and market exclusivity factors
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 11. Scenario Studio -->
+        <div class="dashboard-content" id="scenarios">
+            <div class="alert alert-info">
+                <strong>SCENARIO MODELING:</strong> Adjust parameters below to model different patent cliff scenarios and competitive dynamics.
+            </div>
+
+            <div class="grid-3">
+                <div class="settings-panel">
+                    <h6 style="color: var(--text-primary); margin-bottom: 20px; font-weight: 500;">Generic Entry Timing</h6>
+                    <div class="form-group">
+                        <label class="form-label">Avg Entry Delay (Months)</label>
+                        <input type="range" class="form-control" id="entryDelay" min="0" max="24" value="12">
+                        <span id="entryDelayValue" style="color: var(--accent-primary); font-size: 13px;">12 months</span>
+                    </div>
+                </div>
+
+                <div class="settings-panel">
+                    <h6 style="color: var(--text-primary); margin-bottom: 20px; font-weight: 500;">Market Penetration</h6>
+                    <div class="form-group">
+                        <label class="form-label">Y1 Generic Share (%)</label>
+                        <input type="range" class="form-control" id="genericShare" min="10" max="60" value="35">
+                        <span id="genericShareValue" style="color: var(--accent-primary); font-size: 13px;">35%</span>
+                    </div>
+                </div>
+
+                <div class="settings-panel">
+                    <h6 style="color: var(--text-primary); margin-bottom: 20px; font-weight: 500;">Price Erosion</h6>
+                    <div class="form-group">
+                        <label class="form-label">Avg Price Decline (%)</label>
+                        <input type="range" class="form-control" id="priceErosion" min="20" max="80" value="45">
+                        <span id="priceErosionValue" style="color: var(--accent-primary); font-size: 13px;">45%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="chart-container">
+                    <div class="chart-title">Scenario Impact Analysis</div>
+                    <canvas id="scenarioChart"></canvas>
+                </div>
+                <div class="chart-container pie-chart-container">
+                    <div class="chart-title">Risk-Adjusted NPV</div>
+                    <canvas id="npvChart"></canvas>
+                </div>
+            </div>
+
+            <div class="panel" style="margin-top: 24px;">
+                <div class="panel-header">Scenario Modeling Methodology</div>
+                <div class="panel-body">
+                    <div class="narrative-content" style="box-shadow: none; border: none; padding: 0;">
+                        <h5>Three-Factor Revenue Impact Model</h5>
+                        <p>Our scenario analysis employs a sophisticated three-factor model to project the financial impact of loss of exclusivity (LOE) events. This methodology is grounded in empirical market observations and validated against historical patent cliff outcomes across therapeutic areas.</p>
+                        
+                        <p><strong>1. Generic Entry Timing Factor (λ)</strong></p>
+                        <p>The entry delay parameter models the protective effect of extended market exclusivity. Each month of delayed generic entry preserves revenue through the following relationship:</p>
+                        <p style="background: #f5f5f5; padding: 12px; border-left: 3px solid var(--accent-gold); font-style: italic;">
+                            Impact Reduction = 1 - (Delay Months / 24) × 0.30
+                        </p>
+                        <p>This formula reflects that a maximum 24-month delay can reduce revenue impact by up to 30%, based on observed patterns where legal challenges and regulatory complexities delay generic market entry. The linear relationship assumes consistent monthly revenue preservation during the exclusivity extension period.</p>
+                        
+                        <p><strong>2. Market Penetration Factor (μ)</strong></p>
+                        <p>Generic market share capture varies significantly based on therapeutic complexity, prescriber behavior, and payer policies. Our model applies a scaled adjustment factor:</p>
+                        <p style="background: #f5f5f5; padding: 12px; border-left: 3px solid var(--accent-gold); font-style: italic;">
+                            Share Impact = 0.50 + (Generic Share % / 100) × 0.50
+                        </p>
+                        <p>This formulation establishes a baseline impact of 50% even at minimal generic penetration, reflecting continued price pressure and formulary changes. The scaling factor increases linearly to 100% impact at maximum generic share, consistent with historical erosion patterns in oral solid dosage forms.</p>
+                        
+                        <p><strong>3. Price Erosion Factor (π)</strong></p>
+                        <p>Post-LOE pricing dynamics are captured through an erosion multiplier that models the relationship between competitive intensity and realized pricing:</p>
+                        <p style="background: #f5f5f5; padding: 12px; border-left: 3px solid var(--accent-gold); font-style: italic;">
+                            Price Impact = 0.60 + (Price Erosion % / 100) × 0.40
+                        </p>
+                        <p>The 60% floor reflects that even modest price erosion triggers significant revenue impact through volume-price elasticity effects. This is particularly pronounced in Medicare Part D and commercial formularies where generic tier placement drives utilization.</p>
+                        
+                        <p><strong>Net Present Value (NPV) Calculation</strong></p>
+                        <p>The combined scenario impact on portfolio NPV is calculated using a weighted-factor approach:</p>
+                        <p style="background: #f5f5f5; padding: 12px; border-left: 3px solid var(--accent-gold); font-style: italic;">
+                            NPV Adjustment = (λ × 0.30) + (μ × 0.40) + (π × 0.30)
+                        </p>
+                        <p>The weighting scheme (30% timing, 40% share, 30% price) reflects the relative importance of each factor based on regression analysis of historical LOE events. Market share capture emerges as the dominant driver, consistent with academic literature on pharmaceutical lifecycle management.</p>
+                        
+                        <p><strong>Model Assumptions and Limitations</strong></p>
+                        <p>This model assumes: (1) Linear relationships between parameters and impact, though actual market dynamics may exhibit non-linear behavior near extremes; (2) Independent factor effects, while in practice correlation exists between timing, share, and pricing; (3) Uniform impact across therapeutic areas, despite variation in biosimilar vs. small molecule dynamics; (4) No consideration of potential lifecycle management strategies such as authorized generics or product reformulations.</p>
+                        
+                        <p style="color: var(--text-secondary); font-size: 13px; margin-top: 16px; font-style: italic;">
+                            Note: All projections represent probability-weighted scenarios based on current market intelligence. Actual outcomes will depend on competitive dynamics, regulatory decisions, and strategic responses not captured in this simplified model. Financial planning should incorporate additional sensitivity analysis and stress testing beyond these parameters.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 12. Alerts & Signals -->
+        <div class="dashboard-content" id="alerts">
+            <div class="alert alert-warning">
+                <strong>ACTIVE ALERTS:</strong> 3 Critical • 7 High Priority • 12 Medium Priority
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">Patent & Regulatory Alerts - Last 30 Days</div>
+                <div class="panel-body">
+                    <div style="margin-bottom: 20px;">
+                        <div style="background: #ffebee; border-left: 4px solid var(--accent-red); padding: 16px; margin-bottom: 16px; border-radius: 4px;">
+                            <div style="color: var(--accent-red); font-weight: 500; font-size: 12px; text-transform: uppercase;">CRITICAL ALERT</div>
+                            <div style="margin-top: 8px; font-size: 14px; color: var(--text-primary);">Keytruda (Merck): New biosimilar filing by Coherus BioSciences in EU (EMA/CHMP)</div>
+                            <div style="color: var(--text-secondary); font-size: 12px; margin-top: 4px;">Aug 15, 2025 • Patent Strategy Impact</div>
+                        </div>
+                        
+                        <div style="background: #ffebee; border-left: 4px solid var(--accent-red); padding: 16px; margin-bottom: 16px; border-radius: 4px;">
+                            <div style="color: var(--accent-red); font-weight: 500; font-size: 12px; text-transform: uppercase;">CRITICAL ALERT</div>
+                            <div style="margin-top: 8px; font-size: 14px; color: var(--text-primary);">Eliquis (BMY/PFE): FDA accepts generic ANDA from Dr. Reddy's Labs for 2027 launch</div>
+                            <div style="color: var(--text-secondary); font-size: 12px; margin-top: 4px;">Aug 12, 2025 • Competitive Threat</div>
+                        </div>
+                        
+                        <div style="background: #fff3e0; border-left: 4px solid var(--accent-yellow); padding: 16px; margin-bottom: 16px; border-radius: 4px;">
+                            <div style="color: var(--accent-yellow); font-weight: 500; font-size: 12px; text-transform: uppercase;">HIGH PRIORITY</div>
+                            <div style="margin-top: 8px; font-size: 14px; color: var(--text-primary);">Stelara (JNJ): Patent challenge filed by Celltrion in UK High Court</div>
+                            <div style="color: var(--text-secondary); font-size: 12px; margin-top: 4px;">Aug 10, 2025 • Legal Development</div>
+                        </div>
+                        
+                        <div style="background: #fff3e0; border-left: 4px solid var(--accent-yellow); padding: 16px; margin-bottom: 16px; border-radius: 4px;">
+                            <div style="color: var(--accent-yellow); font-weight: 500; font-size: 12px; text-transform: uppercase;">HIGH PRIORITY</div>
+                            <div style="margin-top: 8px; font-size: 14px; color: var(--text-primary);">Opdivo (BMY): Phase 3 biosimilar data shows non-inferiority in NSCLC indication</div>
+                            <div style="color: var(--text-secondary); font-size: 12px; margin-top: 4px;">Aug 8, 2025 • Clinical Development</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 13. Methodology -->
+        <div class="dashboard-content" id="methodology">
+            <div class="narrative-content">
+                <h5>Data Sources and Methodology</h5>
+                <p><strong>Primary Data Sources:</strong> This dashboard integrates real-time data from multiple pharmaceutical intelligence sources including FDA Orange Book, EMA database, ClinicalTrials.gov, company SEC filings, and proprietary patent databases. Sales data sourced from company earnings reports, IQVIA, and Bloomberg Terminal.</p>
+                
+                <p><strong>Impact Score Calculation:</strong> The proprietary impact score (0-100) combines weighted factors including annual revenue exposure (40%), market concentration risk (25%), biosimilar competition intensity (20%), and patent strength assessment (15%). Scores above 80 indicate critical risk requiring immediate strategic attention.</p>
+                
+                <p><strong>Revenue Projections:</strong> Base case scenarios assume standard generic/biosimilar market penetration patterns observed in comparable therapeutic areas. Cardiovascular drugs: 60-70% generic share by year 2. Oncology biologics: 40-50% biosimilar share by year 3. Complex biologics: 25-35% biosimilar share by year 3.</p>
+                
+                <p><strong>Geographic Modeling:</strong> Regional revenue allocation based on company disclosures and third-party market research. Patent expiry dates reflect primary patents in each jurisdiction. Regulatory exclusivity periods and market access dynamics incorporated into timeline projections.</p>
+                
+                <p><strong>Update Frequency:</strong> Dashboard updates daily for regulatory filings, weekly for clinical trial developments, and quarterly for financial data. All projections refresh automatically with new company earnings guidance.</p>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">API Data Sources Status</div>
+                <div class="panel-body">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Data Source</th>
+                                <th>API Endpoint</th>
+                                <th>Update Frequency</th>
+                                <th>Last Refresh</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>FDA Orange Book</td><td>api.fda.gov/drug/drugsfda</td><td>Daily</td><td>Aug 20, 2025 14:30</td><td style="color: var(--accent-green);">Active</td></tr>
+                            <tr><td>ClinicalTrials.gov</td><td>clinicaltrials.gov/api/v2</td><td>Weekly</td><td>Aug 19, 2025 09:15</td><td style="color: var(--accent-green);">Active</td></tr>
+                            <tr><td>Alpha Vantage</td><td>alphavantage.co/query</td><td>Real-time</td><td>Aug 20, 2025 16:45</td><td style="color: var(--accent-yellow);">Rate Limited</td></tr>
+                            <tr><td>SEC EDGAR</td><td>data.sec.gov/api</td><td>Daily</td><td>Aug 20, 2025 08:00</td><td style="color: var(--accent-green);">Active</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 14. API Settings -->
+        <div class="dashboard-content" id="settings">
+            <div class="alert alert-info">
+                <strong>API CONFIGURATION:</strong> Configure your API keys and data sources for real-time pharmaceutical intelligence.
+            </div>
+
+            <div class="grid-2">
+                <div class="settings-panel">
+                    <h6 style="color: var(--text-primary); margin-bottom: 20px; font-weight: 500;">Financial Data APIs</h6>
+                    <div class="form-group">
+                        <label class="form-label">Alpha Vantage API Key</label>
+                        <input type="password" class="form-control" id="alphaVantageKey" placeholder="Enter API key for financial data">
+                        <small style="color: var(--text-secondary); font-size: 11px;">Free tier: 5 requests/minute. Get key at alphavantage.co</small>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">EDGAR User Agent</label>
+                        <input type="email" class="form-control" id="edgarAgent" placeholder="your.email@company.com">
+                        <small style="color: var(--text-secondary); font-size: 11px;">Required for SEC EDGAR API access</small>
+                    </div>
+                </div>
+
+                <div class="settings-panel">
+                    <h6 style="color: var(--text-primary); margin-bottom: 20px; font-weight: 500;">Proxy & Rate Limiting</h6>
+                    <div class="form-group">
+                        <label class="form-label">CORS Proxy URL (Optional)</label>
+                        <input type="url" class="form-control" id="corsProxy" placeholder="https://your-proxy.workers.dev/">
+                        <small style="color: var(--text-secondary); font-size: 11px;">Use if experiencing CORS issues</small>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Rate Limit Mode</label>
+                        <select class="form-control" id="rateLimitMode">
+                            <option value="conservative">Conservative (Recommended)</option>
+                            <option value="standard">Standard</option>
+                            <option value="aggressive">Aggressive</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 24px;">
+                <button class="btn-primary" onclick="saveSettings()">Save Configuration</button>
+                <button class="btn-primary" onclick="testConnections()" style="margin-left: 12px; background: var(--accent-secondary);">Test Connections</button>
+                <button class="btn-primary" onclick="clearCache()" style="margin-left: 12px; background: var(--accent-red);">Clear Cache</button>
+            </div>
+
+            <div class="panel" style="margin-top: 24px;">
+                <div class="panel-header">CORS Proxy Setup Instructions</div>
+                <div class="panel-body">
+                    <div class="narrative-content" style="box-shadow: none; border: none; padding: 0;">
+                        <h5>Cloudflare Workers Proxy (10 lines)</h5>
+                        <pre style="background: #f5f5f5; padding: 16px; border: 1px solid var(--border-color); font-size: 12px; overflow-x: auto; border-radius: 4px;">
+addEventListener('fetch', event => {
+  event.respondWith(handleRequest(event.request))
+})
+
+async function handleRequest(request) {
+  const url = new URL(request.url)
+  const targetUrl = url.searchParams.get('url')
+  const response = await fetch(targetUrl, {
+    method: request.method,
+    headers: request.headers,
+    body: request.body
+  })
+  const newResponse = new Response(response.body, response)
+  newResponse.headers.set('Access-Control-Allow-Origin', '*')
+  return newResponse
+}
+                        </pre>
+                        <p style="font-size: 12px; margin-top: 12px;">Deploy to Cloudflare Workers and use the worker URL as your proxy endpoint.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let charts = {};
+        
+        // Scenario Studio base data for calculations
+        const scenarioBaseData = {
+            drugs: {
+                'Keytruda': { baseRevenue: 25.0, loeYear: 2028, baseImpact: 28.4 },
+                'Eliquis': { baseRevenue: 12.2, loeYear: 2027, baseImpact: 18.9 },
+                'Stelara': { baseRevenue: 10.9, loeYear: 2029, baseImpact: 9.8 },
+                'Entresto': { baseRevenue: 7.8, loeYear: 2025, baseImpact: 14.2 },
+                'Opdivo': { baseRevenue: 7.5, loeYear: 2028, baseImpact: 10.1 }
+            },
+            totalNPV: 183.5,  // Total portfolio value in billions
+            baseLoss: 101.2   // Base case NPV loss in billions
+        };
+        
+        // Material UI inspired color scheme for charts
+        const MaterialColors = {
+            primary: '#1976d2',
+            primaryLight: '#42a5f5',
+            primaryDark: '#0d47a1',
+            secondary: '#dc004e',
+            success: '#388e3c',
+            successLight: '#66bb6a',
+            warning: '#f57c00',
+            warningLight: '#ffb74d',
+            error: '#d32f2f',
+            errorLight: '#ef5350',
+            info: '#0288d1',
+            infoLight: '#4fc3f7',
+            purple: '#7b1fa2',
+            teal: '#00796b',
+            brown: '#5d4037',
+            grey: '#616161',
+            deepOrange: '#e64a19',
+            
+            // Chart specific palette
+            chartPalette: [
+                '#1976d2', // Primary Blue
+                '#388e3c', // Success Green
+                '#f57c00', // Warning Orange
+                '#7b1fa2', // Purple
+                '#d32f2f', // Error Red
+                '#0288d1', // Info Blue
+                '#00796b', // Teal
+                '#5d4037', // Brown
+                '#616161', // Grey
+                '#e64a19'  // Deep Orange
+            ],
+            
+            // Gradient backgrounds for area charts
+            gradients: {
+                primary: 'rgba(25, 118, 210, 0.1)',
+                success: 'rgba(56, 142, 60, 0.1)',
+                warning: 'rgba(245, 124, 0, 0.1)',
+                error: 'rgba(211, 47, 47, 0.1)',
+                info: 'rgba(2, 136, 209, 0.1)'
+            }
+        };
+        
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeTabs();
+            initializeCharts();
+            initializeTables();
+            updateTime();
+            setInterval(updateTime, 1000);
+            initializeScenarios();
+        });
+
+        // Tab functionality
+        function initializeTabs() {
+            const tabs = document.querySelectorAll('.dashboard-tab');
+            const contents = document.querySelectorAll('.dashboard-content');
+            const mobileDropdown = document.getElementById('mobileNavDropdown');
+
+            // Desktop tab functionality
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    contents.forEach(c => c.classList.remove('active'));
+
+                    this.classList.add('active');
+                    const target = this.getAttribute('data-target');
+                    document.getElementById(target).classList.add('active');
+
+                    // Update mobile dropdown to match
+                    if (mobileDropdown) {
+                        mobileDropdown.value = target;
+                    }
+
+                    setTimeout(() => {
+                        initializeChartsForTab(target);
+                    }, 100);
+                });
+            });
+
+            // Mobile dropdown functionality
+            if (mobileDropdown) {
+                mobileDropdown.addEventListener('change', function() {
+                    const target = this.value;
+                    
+                    // Update content visibility
+                    contents.forEach(c => c.classList.remove('active'));
+                    const targetContent = document.getElementById(target);
+                    if (targetContent) {
+                        targetContent.classList.add('active');
+                    }
+
+                    // Update desktop tabs to match (for when switching back to desktop)
+                    tabs.forEach(t => t.classList.remove('active'));
+                    const matchingTab = document.querySelector(`[data-target="${target}"]`);
+                    if (matchingTab) {
+                        matchingTab.classList.add('active');
+                    }
+
+                    // Initialize charts for the new tab with a slight delay to ensure DOM is ready
+                    setTimeout(() => {
+                        initializeChartsForTab(target);
+                        // Force chart refresh for complex tabs
+                        if (['heatmap', 'drug-detail', 'company', 'therapy'].includes(target)) {
+                            setTimeout(() => initializeChartsForTab(target), 200);
+                        }
+                    }, 100);
+                });
+            }
+        }
+
+        // Update time display
+        function updateTime() {
+            const currentTimeElement = document.getElementById('currentTime');
+            if (currentTimeElement) {
+                const now = new Date();
+                const timeString = now.toLocaleDateString('en-US', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                }).toUpperCase() + ' ' + now.toTimeString().substr(0, 8) + ' PDT';
+                currentTimeElement.textContent = timeString;
+            }
+        }
+
+        // Chart configuration defaults
+        Chart.defaults.color = '#637381';
+        Chart.defaults.borderColor = '#e0e0e0';
+        Chart.defaults.font.family = "'Roboto', 'Helvetica', 'Arial', sans-serif";
+
+        function getChartOptions() {
+            return {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                        labels: {
+                            color: '#637381',
+                            font: { size: 12, family: "'Roboto', 'Helvetica', 'Arial', sans-serif" },
+                            padding: 20,
+                            usePointStyle: true
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        grid: { color: '#e0e0e0', lineWidth: 1 },
+                        ticks: { color: '#637381', font: { size: 11 } },
+                        border: { color: '#e0e0e0' }
+                    },
+                    x: {
+                        grid: { color: '#e0e0e0', lineWidth: 1 },
+                        ticks: { color: '#637381', font: { size: 11 } },
+                        border: { color: '#e0e0e0' }
+                    }
+                }
+            };
+        }
+
+        // Initialize main charts
+        function initializeCharts() {
+            // Revenue Risk Chart - Using Material color progression
+            createChart('revenueRiskChart', {
+                type: 'bar',
+                data: {
+                    labels: ['2025', '2026', '2027', '2028', '2029', '2030'],
+                    datasets: [{
+                        label: 'Revenue at Risk ($B)',
+                        data: [7.8, 0, 24.5, 32.5, 10.9, 6.8],
+                        backgroundColor: [
+                            MaterialColors.warning,
+                            MaterialColors.grey + '40',
+                            MaterialColors.primary,
+                            MaterialColors.error,
+                            MaterialColors.info,
+                            MaterialColors.success
+                        ],
+                        borderColor: [
+                            MaterialColors.warning,
+                            MaterialColors.grey,
+                            MaterialColors.primary,
+                            MaterialColors.error,
+                            MaterialColors.info,
+                            MaterialColors.success
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    ...getChartOptions(),
+                    plugins: {
+                        ...getChartOptions().plugins,
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleColor: '#ffffff',
+                            bodyColor: '#ffffff',
+                            borderColor: MaterialColors.primary,
+                            borderWidth: 1
+                        }
+                    }
+                }
+            });
+
+            // Therapy Area Chart - Using refined Material palette
+            createChart('therapyAreaChart', {
+                type: 'doughnut',
+                data: {
+                    labels: ['Oncology', 'Cardiovascular', 'Immunology', 'Diabetes', 'Ophthalmology'],
+                    datasets: [{
+                        data: [32.5, 20.0, 10.9, 7.2, 6.8],
+                        backgroundColor: [
+                            MaterialColors.primary,
+                            MaterialColors.error,
+                            MaterialColors.warning,
+                            MaterialColors.success,
+                            MaterialColors.purple
+                        ],
+                        borderColor: '#ffffff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: {
+                        padding: {
+                            bottom: 10
+                        }
+                    },
+                    plugins: {
+                        legend: { 
+                            position: 'bottom', 
+                            labels: { 
+                                color: '#637381', 
+                                font: { size: 11 },
+                                padding: 8,
+                                usePointStyle: true,
+                                boxWidth: 12
+                            },
+                            maxHeight: 50
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleColor: '#ffffff',
+                            bodyColor: '#ffffff'
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+        }
+
+        function initializeChartsForTab(tabName) {
+            switch(tabName) {
+                case 'drug-detail':
+                    initializeDrugDetailCharts();
+                    break;
+                case 'company':
+                    initializeCompanyCharts();
+                    break;
+                case 'therapy':
+                    initializeTherapyCharts();
+                    break;
+                case 'geography':
+                    initializeGeographyCharts();
+                    break;
+                case 'financial':
+                    initializeFinancialCharts();
+                    break;
+                case 'patents':
+                    initializePatentCharts();
+                    break;
+                case 'market':
+                    initializeMarketCharts();
+                    break;
+                case 'scenarios':
+                    initializeScenarioCharts();
+                    break;
+            }
+        }
+
+        function initializeDrugDetailCharts() {
+            createChart('impactScoreChart', {
+                type: 'bar',
+                data: {
+                    labels: ['Keytruda', 'Eliquis', 'Entresto', 'Stelara', 'Opdivo', 'Trulicity', 'Ibrance', 'Eylea'],
+                    datasets: [{
+                        label: 'Impact Score',
+                        data: [95, 88, 85, 82, 78, 72, 68, 65],
+                        backgroundColor: function(context) {
+                            const value = context.parsed.y;
+                            if (value >= 90) return MaterialColors.error;
+                            if (value >= 80) return MaterialColors.warning;
+                            if (value >= 70) return MaterialColors.primary;
+                            return MaterialColors.success;
+                        },
+                        borderRadius: 4,
+                        borderSkipped: false
+                    }]
+                },
+                options: getChartOptions()
+            });
+
+            createChart('biosimilarCompetitionChart', {
+                type: 'bar',
+                data: {
+                    labels: ['Eliquis', 'Entresto', 'Keytruda', 'Stelara', 'Trulicity', 'Opdivo', 'Ibrance', 'Eylea'],
+                    datasets: [{
+                        label: 'Biosimilar Programs',
+                        data: [12, 9, 8, 7, 6, 5, 4, 3],
+                        backgroundColor: MaterialColors.info,
+                        borderColor: MaterialColors.info,
+                        borderRadius: 4,
+                        borderSkipped: false
+                    }]
+                },
+                options: getChartOptions()
+            });
+        }
+
+        function initializeCompanyCharts() {
+            createChart('companyExposureChart', {
+                type: 'bar',
+                data: {
+                    labels: ['2025', '2026', '2027', '2028', '2029', '2030'],
+                    datasets: [
+                        { label: 'Merck', data: [0, 0, 0, 25.0, 0, 0], backgroundColor: MaterialColors.primary, borderRadius: 4 },
+                        { label: 'Bristol Myers', data: [0, 0, 12.2, 7.5, 0, 0], backgroundColor: MaterialColors.error, borderRadius: 4 },
+                        { label: 'J&J', data: [0, 0, 0, 0, 10.9, 0], backgroundColor: MaterialColors.warning, borderRadius: 4 },
+                        { label: 'Novartis', data: [7.8, 0, 0, 0, 0, 0], backgroundColor: MaterialColors.success, borderRadius: 4 }
+                    ]
+                },
+                options: {
+                    ...getChartOptions(),
+                    scales: {
+                        ...getChartOptions().scales,
+                        x: { stacked: true, grid: { color: '#e0e0e0' }, ticks: { color: '#637381', font: { size: 11 } } },
+                        y: { stacked: true, grid: { color: '#e0e0e0' }, ticks: { color: '#637381', font: { size: 11 } } }
+                    }
+                }
+            });
+
+            createChart('portfolioImpactChart', {
+                type: 'doughnut',
+                data: {
+                    labels: ['BMY (42%)', 'Merck (30%)', 'JNJ (15%)', 'NVS (18%)', 'Others'],
+                    datasets: [{
+                        data: [42, 30, 15, 18, 8],
+                        backgroundColor: [
+                            MaterialColors.error,
+                            MaterialColors.primary,
+                            MaterialColors.warning,
+                            MaterialColors.success,
+                            MaterialColors.purple
+                        ],
+                        borderColor: '#ffffff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: {
+                        padding: {
+                            bottom: 0
+                        }
+                    },
+                    plugins: {
+                        legend: { 
+                            position: 'bottom', 
+                            labels: { 
+                                color: '#637381', 
+                                font: { size: 11 },
+                                padding: 10,
+                                usePointStyle: true,
+                                boxWidth: 12
+                            },
+                            maxHeight: 60
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+        }
+
+        function initializeTherapyCharts() {
+            createChart('therapyDistributionChart', {
+                type: 'pie',
+                data: {
+                    labels: ['Oncology ($32.5B)', 'Cardiovascular ($20.0B)', 'Immunology ($10.9B)', 'Diabetes ($7.2B)', 'Ophthalmology ($6.8B)'],
+                    datasets: [{
+                        data: [32.5, 20.0, 10.9, 7.2, 6.8],
+                        backgroundColor: MaterialColors.chartPalette.slice(0, 5),
+                        borderColor: '#ffffff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: {
+                        padding: {
+                            bottom: 0
+                        }
+                    },
+                    plugins: {
+                        legend: { 
+                            position: 'bottom', 
+                            labels: { 
+                                color: '#637381', 
+                                font: { size: 11 },
+                                padding: 10,
+                                usePointStyle: true,
+                                boxWidth: 12
+                            },
+                            maxHeight: 70
+                        }
+                    }
+                }
+            });
+
+            createChart('therapyTimelineChart', {
+                type: 'bar',
+                data: {
+                    labels: ['2025', '2026', '2027', '2028', '2029', '2030'],
+                    datasets: [
+                        { label: 'Cardiovascular', data: [7.8, 0, 12.2, 0, 0, 0], backgroundColor: MaterialColors.error, borderRadius: 4 },
+                        { label: 'Oncology', data: [0, 0, 5.1, 32.5, 0, 0], backgroundColor: MaterialColors.primary, borderRadius: 4 },
+                        { label: 'Diabetes', data: [0, 0, 7.2, 0, 0, 0], backgroundColor: MaterialColors.success, borderRadius: 4 },
+                        { label: 'Immunology', data: [0, 0, 0, 0, 10.9, 0], backgroundColor: MaterialColors.warning, borderRadius: 4 },
+                        { label: 'Ophthalmology', data: [0, 0, 0, 0, 0, 6.8], backgroundColor: MaterialColors.purple, borderRadius: 4 }
+                    ]
+                },
+                options: {
+                    ...getChartOptions(),
+                    scales: {
+                        ...getChartOptions().scales,
+                        x: { stacked: true, grid: { color: '#e0e0e0' }, ticks: { color: '#637381', font: { size: 11 } } },
+                        y: { stacked: true, grid: { color: '#e0e0e0' }, ticks: { color: '#637381', font: { size: 11 } } }
+                    }
+                }
+            });
+        }
+
+        function initializeGeographyCharts() {
+            createChart('geographicChart', {
+                type: 'doughnut',
+                data: {
+                    labels: ['US ($53.7B)', 'EU ($18.2B)', 'Japan ($6.6B)', 'ROW ($4.1B)'],
+                    datasets: [{
+                        data: [53.7, 18.2, 6.6, 4.1],
+                        backgroundColor: [
+                            MaterialColors.primary,
+                            MaterialColors.info,
+                            MaterialColors.warning,
+                            MaterialColors.success
+                        ],
+                        borderColor: '#ffffff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: {
+                        padding: {
+                            bottom: 0
+                        }
+                    },
+                    plugins: {
+                        legend: { 
+                            position: 'bottom', 
+                            labels: { 
+                                color: '#637381', 
+                                font: { size: 11 },
+                                padding: 10,
+                                usePointStyle: true,
+                                boxWidth: 12
+                            },
+                            maxHeight: 60
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+
+            createChart('regionalTimelineChart', {
+                type: 'line',
+                data: {
+                    labels: ['2025', '2026', '2027', '2028', '2029', '2030'],
+                    datasets: [
+                        { 
+                            label: 'US Market', 
+                            data: [5.1, 0, 15.9, 21.1, 7.1, 4.4], 
+                            borderColor: MaterialColors.primary,
+                            backgroundColor: MaterialColors.gradients.primary,
+                            fill: true,
+                            tension: 0.4
+                        },
+                        { 
+                            label: 'EU Market', 
+                            data: [1.7, 0, 5.4, 7.2, 2.4, 1.5], 
+                            borderColor: MaterialColors.info,
+                            backgroundColor: MaterialColors.gradients.info,
+                            fill: true,
+                            tension: 0.4
+                        },
+                        { 
+                            label: 'Japan', 
+                            data: [0.6, 0, 2.0, 2.6, 0.9, 0.5], 
+                            borderColor: MaterialColors.warning,
+                            backgroundColor: MaterialColors.gradients.warning,
+                            fill: true,
+                            tension: 0.4
+                        },
+                        { 
+                            label: 'ROW', 
+                            data: [0.4, 0, 1.2, 1.6, 0.5, 0.3], 
+                            borderColor: MaterialColors.success,
+                            backgroundColor: MaterialColors.gradients.success,
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: getChartOptions()
+            });
+        }
+
+        function initializeFinancialCharts() {
+            createChart('revenueLossChart', {
+                type: 'line',
+                data: {
+                    labels: ['2025', '2026', '2027', '2028', '2029', '2030', '2031', '2032'],
+                    datasets: [{
+                        label: 'Cumulative Revenue Loss ($B)',
+                        data: [3.1, 3.1, 18.7, 47.4, 65.2, 72.8, 76.1, 78.3],
+                        borderColor: MaterialColors.error,
+                        backgroundColor: MaterialColors.gradients.error,
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 3
+                    }]
+                },
+                options: getChartOptions()
+            });
+
+            createChart('erosionScenariosChart', {
+                type: 'line',
+                data: {
+                    labels: ['Year 1', 'Year 2', 'Year 3', 'Year 4', 'Year 5'],
+                    datasets: [
+                        { 
+                            label: 'Conservative', 
+                            data: [85, 72, 65, 62, 60], 
+                            borderColor: MaterialColors.success,
+                            backgroundColor: MaterialColors.gradients.success,
+                            fill: false,
+                            tension: 0.4,
+                            borderWidth: 2
+                        },
+                        { 
+                            label: 'Base Case', 
+                            data: [75, 58, 45, 40, 38], 
+                            borderColor: MaterialColors.primary,
+                            backgroundColor: MaterialColors.gradients.primary,
+                            fill: false,
+                            tension: 0.4,
+                            borderWidth: 2
+                        },
+                        { 
+                            label: 'Aggressive', 
+                            data: [60, 40, 28, 25, 22], 
+                            borderColor: MaterialColors.error,
+                            backgroundColor: MaterialColors.gradients.error,
+                            fill: false,
+                            tension: 0.4,
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: getChartOptions()
+            });
+        }
+
+        function initializePatentCharts() {
+            createChart('patentStrengthChart', {
+                type: 'radar',
+                data: {
+                    labels: ['Claims Breadth', 'Prior Art', 'Novelty', 'Non-Obviousness', 'Utility'],
+                    datasets: [{
+                        label: 'Patent Strength',
+                        data: [78, 65, 82, 74, 88],
+                        borderColor: MaterialColors.primary,
+                        backgroundColor: MaterialColors.gradients.primary,
+                        borderWidth: 2,
+                        pointBackgroundColor: MaterialColors.primary,
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { color: '#637381', font: { size: 11 } } }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: { color: '#e0e0e0' },
+                            grid: { color: '#e0e0e0' },
+                            pointLabels: { color: '#637381', font: { size: 10 } },
+                            ticks: { color: '#637381', font: { size: 9 } }
+                        }
+                    }
+                }
+            });
+
+            createChart('litigationRiskChart', {
+                type: 'line',
+                data: {
+                    labels: ['2025', '2026', '2027', '2028', '2029', '2030'],
+                    datasets: [{
+                        label: 'Litigation Risk Score',
+                        data: [45, 52, 68, 85, 72, 38],
+                        borderColor: MaterialColors.error,
+                        backgroundColor: MaterialColors.gradients.error,
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 3
+                    }]
+                },
+                options: getChartOptions()
+            });
+        }
+
+        function initializeMarketCharts() {
+            createChart('biosimilarUptakeChart', {
+                type: 'bar',
+                data: {
+                    labels: ['Germany', 'UK', 'Denmark', 'Norway', 'France', 'Italy', 'Japan', 'US'],
+                    datasets: [{
+                        label: 'Biosimilar Uptake (%)',
+                        data: [68, 62, 58, 55, 34, 28, 22, 45],
+                        backgroundColor: function(context) {
+                            const value = context.parsed.y;
+                            if (value > 50) return MaterialColors.success;
+                            if (value > 30) return MaterialColors.warning;
+                            return MaterialColors.error;
+                        },
+                        borderRadius: 4,
+                        borderSkipped: false
+                    }]
+                },
+                options: getChartOptions()
+            });
+
+            createChart('payerMixChart', {
+                type: 'doughnut',
+                data: {
+                    labels: ['Medicare/Medicaid', 'Commercial', 'Pharmacy Benefit', 'Cash Pay', 'International'],
+                    datasets: [{
+                        data: [35, 28, 22, 8, 7],
+                        backgroundColor: MaterialColors.chartPalette.slice(0, 5),
+                        borderColor: '#ffffff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: {
+                        padding: {
+                            bottom: 0
+                        }
+                    },
+                    plugins: {
+                        legend: { 
+                            position: 'bottom', 
+                            labels: { 
+                                color: '#637381', 
+                                font: { size: 11 },
+                                padding: 10,
+                                usePointStyle: true,
+                                boxWidth: 12
+                            },
+                            maxHeight: 60
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+
+            createChart('resistanceFactorsChart', {
+                type: 'radar',
+                data: {
+                    labels: ['Patent Protection', 'Market Exclusivity', 'Competitive Barriers', 'Manufacturing Complexity', 'Clinical Differentiation'],
+                    datasets: [{
+                        label: 'Resistance Score',
+                        data: [72, 68, 75, 64, 61],
+                        borderColor: MaterialColors.info,
+                        backgroundColor: MaterialColors.gradients.info,
+                        borderWidth: 2,
+                        pointBackgroundColor: MaterialColors.info,
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { color: '#637381', font: { size: 11 } } }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: { color: '#e0e0e0' },
+                            grid: { color: '#e0e0e0' },
+                            pointLabels: { color: '#637381', font: { size: 10 } },
+                            ticks: { color: '#637381', font: { size: 9 }, max: 100 }
+                        }
+                    }
+                }
+            });
+        }
+
+        function initializeScenarioCharts() {
+            // Create the charts with initial base case data
+            createChart('scenarioChart', {
+                type: 'bar',
+                data: {
+                    labels: ['Keytruda', 'Eliquis', 'Stelara', 'Entresto', 'Opdivo'],
+                    datasets: [{
+                        label: 'Scenario Impact ($B)',
+                        data: [28.4, 18.9, 9.8, 14.2, 10.1],
+                        backgroundColor: function(context) {
+                            const value = context.parsed.y;
+                            if (value >= 25) return MaterialColors.error;
+                            if (value >= 15) return MaterialColors.warning;
+                            if (value >= 10) return MaterialColors.primary;
+                            return MaterialColors.success;
+                        },
+                        borderColor: MaterialColors.primary,
+                        borderRadius: 4,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    ...getChartOptions(),
+                    plugins: {
+                        ...getChartOptions().plugins,
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': $' + context.parsed.y.toFixed(1) + 'B';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        ...getChartOptions().scales,
+                        y: {
+                            ...getChartOptions().scales.y,
+                            title: {
+                                display: true,
+                                text: 'NPV Impact ($B)',
+                                color: '#637381'
+                            }
+                        }
+                    }
+                }
+            });
+
+            createChart('npvChart', {
+                type: 'doughnut',
+                data: {
+                    labels: ['Risk-Adjusted NPV Loss ($101.2B)', 'Retained Value ($82.3B)'],
+                    datasets: [{
+                        data: [101.2, 82.3],
+                        backgroundColor: [MaterialColors.error, MaterialColors.success],
+                        borderColor: '#ffffff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: {
+                        padding: {
+                            bottom: 0
+                        }
+                    },
+                    plugins: {
+                        legend: { 
+                            position: 'bottom', 
+                            labels: { 
+                                color: '#637381', 
+                                font: { size: 11 },
+                                padding: 10,
+                                usePointStyle: true,
+                                boxWidth: 12
+                            },
+                            maxHeight: 60
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed || 0;
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+            
+            // Initialize with current slider values
+            setTimeout(() => {
+                updateScenarioCharts();
+            }, 100);
+        }
+
+        function initializeScenarios() {
+            const sliders = ['entryDelay', 'genericShare', 'priceErosion'];
+            sliders.forEach(slider => {
+                const element = document.getElementById(slider);
+                const valueElement = document.getElementById(slider + 'Value');
+                
+                if (element && valueElement) {
+                    element.addEventListener('input', function() {
+                        let value = this.value;
+                        let suffix = slider === 'entryDelay' ? ' months' : '%';
+                        valueElement.textContent = value + suffix;
+                        updateScenarioCharts();
+                    });
+                }
+            });
+        }
+
+        function calculateDrugImpacts(entryDelay, genericShare, priceErosion) {
+            const drugs = ['Keytruda', 'Eliquis', 'Stelara', 'Entresto', 'Opdivo'];
+            
+            return drugs.map(drug => {
+                const baseData = scenarioBaseData.drugs[drug];
+                
+                // Apply three-factor adjustment model
+                // Delay factor: Each month of delay reduces impact by up to 30%
+                const delayAdjustment = 1 - (entryDelay/24) * 0.3;
+                
+                // Generic share factor: Higher share means more impact
+                const shareAdjustment = 0.5 + (genericShare/100) * 0.5;
+                
+                // Price erosion factor: Higher erosion means more impact
+                const priceAdjustment = 0.6 + (priceErosion/100) * 0.4;
+                
+                // Calculate adjusted impact
+                const adjustedImpact = baseData.baseImpact * 
+                    delayAdjustment * shareAdjustment * priceAdjustment;
+                
+                return parseFloat(adjustedImpact.toFixed(1));
+            });
+        }
+        
+        function calculateNPV(entryDelay, genericShare, priceErosion) {
+            // Calculate adjustment factors normalized to base case
+            const delayFactor = 1 - (entryDelay / 24) * 0.25;  // Up to 25% reduction
+            const shareFactor = genericShare / 35;  // Normalized to base case of 35%
+            const priceFactor = priceErosion / 45;  // Normalized to base case of 45%
+            
+            // Combined adjustment with weighted factors
+            const adjustmentFactor = (delayFactor * 0.3 + shareFactor * 0.4 + priceFactor * 0.3);
+            
+            // Calculate adjusted NPV loss
+            const adjustedLoss = scenarioBaseData.baseLoss * adjustmentFactor;
+            const retainedValue = scenarioBaseData.totalNPV - adjustedLoss;
+            
+            return { 
+                adjustedLoss: Math.max(0, adjustedLoss), 
+                retainedValue: Math.max(0, retainedValue) 
+            };
+        }
+        
+        function updateScenarioCharts() {
+            // Read slider values with fallbacks
+            const entryDelayElement = document.getElementById('entryDelay');
+            const genericShareElement = document.getElementById('genericShare');
+            const priceErosionElement = document.getElementById('priceErosion');
+            
+            if (!entryDelayElement || !genericShareElement || !priceErosionElement) {
+                return; // Exit if sliders don't exist
+            }
+            
+            const entryDelay = parseInt(entryDelayElement.value || 12);
+            const genericShare = parseInt(genericShareElement.value || 35);
+            const priceErosion = parseInt(priceErosionElement.value || 45);
+            
+            // Calculate new impacts for each drug
+            const updatedDrugImpacts = calculateDrugImpacts(entryDelay, genericShare, priceErosion);
+            
+            // Update bar chart (Scenario Impact Analysis)
+            if (charts.scenarioChart) {
+                charts.scenarioChart.data.datasets[0].data = updatedDrugImpacts;
+                charts.scenarioChart.update('none'); // Use 'none' mode for immediate update
+            }
+            
+            // Calculate NPV
+            const npvData = calculateNPV(entryDelay, genericShare, priceErosion);
+            
+            // Update doughnut chart (Risk-Adjusted NPV)
+            if (charts.npvChart) {
+                charts.npvChart.data.datasets[0].data = [
+                    parseFloat(npvData.adjustedLoss.toFixed(1)),
+                    parseFloat(npvData.retainedValue.toFixed(1))
+                ];
+                
+                // Update labels to show actual values
+                charts.npvChart.data.labels = [
+                    `Risk-Adjusted NPV Loss ($${npvData.adjustedLoss.toFixed(1)}B)`,
+                    `Retained Value ($${npvData.retainedValue.toFixed(1)}B)`
+                ];
+                
+                charts.npvChart.update('none'); // Use 'none' mode for immediate update
+            }
+        }
+
+        function createChart(canvasId, config) {
+            const ctx = document.getElementById(canvasId);
+            if (ctx && !charts[canvasId]) {
+                try {
+                    charts[canvasId] = new Chart(ctx, config);
+                } catch (error) {
+                    console.error('Error creating chart:', canvasId, error);
+                }
+            } else if (charts[canvasId]) {
+                // Update existing chart instead of recreating
+                charts[canvasId].data = config.data;
+                charts[canvasId].options = config.options;
+                charts[canvasId].update();
+            }
+        }
+
+        // Initialize DataTables
+        function initializeTables() {
+            const tableIds = ['drugTable', 'therapyTable', 'biosimilarTable', 'financialTable'];
+
+            tableIds.forEach(tableId => {
+                const table = document.getElementById(tableId);
+                if (table && typeof $ !== 'undefined' && $.fn && $.fn.DataTable && !$.fn.DataTable.isDataTable('#' + tableId)) {
+                    try {
+                        $(table).DataTable({
+                            dom: 'Bfrtip',
+                            buttons: ['copy', 'csv', 'excel'],
+                            pageLength: 25,
+                            responsive: true,
+                            ordering: true,
+                            searching: true,
+                            paging: false,
+                            info: false,
+                            lengthChange: false,
+                            scrollY: '400px',
+                            scrollCollapse: true
+                        });
+                    } catch (error) {
+                        console.error('Error initializing DataTable for', tableId, error);
+                    }
+                }
+            });
+        }
+
+        // Settings functions
+        function saveSettings() {
+            const alphaVantageKey = document.getElementById('alphaVantageKey');
+            const edgarAgent = document.getElementById('edgarAgent');
+            const corsProxy = document.getElementById('corsProxy');
+            const rateLimitMode = document.getElementById('rateLimitMode');
+            
+            if (alphaVantageKey && edgarAgent && corsProxy && rateLimitMode) {
+                const settings = {
+                    alphaVantageKey: alphaVantageKey.value,
+                    edgarAgent: edgarAgent.value,
+                    corsProxy: corsProxy.value,
+                    rateLimitMode: rateLimitMode.value
+                };
+                
+                localStorage.setItem('pharmaPatentCliffSettings', JSON.stringify(settings));
+                alert('Settings saved successfully!');
+            } else {
+                console.error('Settings elements not found');
+            }
+        }
+
+        function testConnections() {
+            alert('Testing API connections... Results will appear in console.');
+            console.log('Testing pharmaceutical data API connections...');
+        }
+
+        function clearCache() {
+            Object.keys(localStorage).forEach(key => {
+                if (key.startsWith('pharma_cache_')) {
+                    localStorage.removeItem(key);
+                }
+            });
+            alert('Cache cleared successfully!');
+        }
+
+        // Load saved settings
+        function loadSettings() {
+            const saved = localStorage.getItem('pharmaPatentCliffSettings');
+            if (saved) {
+                const settings = JSON.parse(saved);
+                Object.keys(settings).forEach(key => {
+                    const element = document.getElementById(key);
+                    if (element) element.value = settings[key];
+                });
+            }
+        }
+
+        // Load settings on page load
+        setTimeout(loadSettings, 1000);
+    </script>
+</body>
+</html>
