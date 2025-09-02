@@ -1142,7 +1142,6 @@
             <button class="dashboard-tab" data-target="scenarios">Scenario Studio</button>
             <button class="dashboard-tab" data-target="alerts">Alerts & Signals</button>
             <button class="dashboard-tab" data-target="methodology">Methodology</button>
-            <button class="dashboard-tab" data-target="settings">API Settings</button>
         </div>
 
         <!-- Mobile Navigation Dropdown -->
@@ -1161,7 +1160,6 @@
                 <option value="scenarios">Scenario Studio</option>
                 <option value="alerts">Alerts & Signals</option>
                 <option value="methodology">Methodology</option>
-                <option value="settings">API Settings</option>
             </select>
         </div>
 
@@ -1965,79 +1963,6 @@
             </div>
         </div>
 
-        <!-- 14. API Settings -->
-        <div class="dashboard-content" id="settings">
-            <div class="alert alert-info">
-                <strong>API CONFIGURATION:</strong> Configure your API keys and data sources for real-time pharmaceutical intelligence.
-            </div>
-
-            <div class="grid-2">
-                <div class="settings-panel">
-                    <h6 style="color: var(--text-primary); margin-bottom: 20px; font-weight: 500;">Financial Data APIs</h6>
-                    <div class="form-group">
-                        <label class="form-label">Alpha Vantage API Key</label>
-                        <input type="password" class="form-control" id="alphaVantageKey" placeholder="Enter API key for financial data">
-                        <small style="color: var(--text-secondary); font-size: 11px;">Free tier: 5 requests/minute. Get key at alphavantage.co</small>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">EDGAR User Agent</label>
-                        <input type="email" class="form-control" id="edgarAgent" placeholder="your.email@company.com">
-                        <small style="color: var(--text-secondary); font-size: 11px;">Required for SEC EDGAR API access</small>
-                    </div>
-                </div>
-
-                <div class="settings-panel">
-                    <h6 style="color: var(--text-primary); margin-bottom: 20px; font-weight: 500;">Proxy & Rate Limiting</h6>
-                    <div class="form-group">
-                        <label class="form-label">CORS Proxy URL (Optional)</label>
-                        <input type="url" class="form-control" id="corsProxy" placeholder="https://your-proxy.workers.dev/">
-                        <small style="color: var(--text-secondary); font-size: 11px;">Use if experiencing CORS issues</small>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Rate Limit Mode</label>
-                        <select class="form-control" id="rateLimitMode">
-                            <option value="conservative">Conservative (Recommended)</option>
-                            <option value="standard">Standard</option>
-                            <option value="aggressive">Aggressive</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-
-            <div style="margin-top: 24px;">
-                <button class="btn-primary" onclick="saveSettings()">Save Configuration</button>
-                <button class="btn-primary" onclick="testConnections()" style="margin-left: 12px; background: var(--accent-secondary);">Test Connections</button>
-                <button class="btn-primary" onclick="clearCache()" style="margin-left: 12px; background: var(--accent-red);">Clear Cache</button>
-            </div>
-
-            <div class="panel" style="margin-top: 24px;">
-                <div class="panel-header">CORS Proxy Setup Instructions</div>
-                <div class="panel-body">
-                    <div class="narrative-content" style="box-shadow: none; border: none; padding: 0;">
-                        <h5>Cloudflare Workers Proxy (10 lines)</h5>
-                        <pre style="background: #f5f5f5; padding: 16px; border: 1px solid var(--border-color); font-size: 12px; overflow-x: auto; border-radius: 4px;">
-addEventListener('fetch', event => {
-  event.respondWith(handleRequest(event.request))
-})
-
-async function handleRequest(request) {
-  const url = new URL(request.url)
-  const targetUrl = url.searchParams.get('url')
-  const response = await fetch(targetUrl, {
-    method: request.method,
-    headers: request.headers,
-    body: request.body
-  })
-  const newResponse = new Response(response.body, response)
-  newResponse.headers.set('Access-Control-Allow-Origin', '*')
-  return newResponse
-}
-                        </pre>
-                        <p style="font-size: 12px; margin-top: 12px;">Deploy to Cloudflare Workers and use the worker URL as your proxy endpoint.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 
     <script>
